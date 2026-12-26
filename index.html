@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Регламент персонала</title>
+<link rel="preconnect" href="https://googleapis.com">
+<link rel="preconnect" href="https://gstatic.com" crossorigin>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f5f5f7;
+    --surface-alt: #ebebef;
+    --text: #111111;
+    --muted: #6e6e73;
+    --border: #e5e5ea;
+    --accent: #111111;
+    --accent-text: #ffffff;
+    --danger-bg: #fee2e2;
+    --danger-text: #d93025;
+    --switch-bg: #e5e5ea;
+    --switch-active: #111111;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0f0f11;
+    --surface: #18181b;
+    --surface-alt: #222226;
+    --text: #f4f4f6;
+    --muted: #98989f;
+    --border: #27272a;
+    --accent: #ffffff;
+    --accent-text: #0f0f11;
+    --danger-bg: rgba(239, 68, 68, 0.16);
+    --danger-text: #f87171;
+    --switch-bg: #2c2c30;
+    --switch-active: #ffffff;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    padding: 40px 20px 88px;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  .wrap {
+    max-width: 840px;
+    margin: 0 auto;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 24px;
+  }
+
+  h1 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .theme-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    padding-top: 4px;
+  }
+
+  .theme-label {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 500;
+    user-select: none;
+  }
+
+  .ios-switch {
+    position: relative;
+    display: inline-block;
+    width: 52px;
+    height: 30px;
+    cursor: pointer;
+  }
+
+  .ios-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    inset: 0;
+    background-color: var(--switch-bg);
+    border-radius: 30px;
+    transition: background-color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+
+  .slider::before {
+    content: "";
+    position: absolute;
+    height: 24px;
+    width: 24px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+    transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), background-color 0.3s ease;
+  }
+
+  [data-theme="dark"] .slider {
+    background-color: var(--switch-active);
+  }
+
+  [data-theme="dark"] .slider::before {
+    transform: translateX(22px);
+    background-color: #0f0f11;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 28px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 11px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+
+  .tab:hover {
+    border-color: var(--text);
+    color: var(--text);
+  }
+
+  .tab.active {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+  }
+
+  .panel {
+    display: none;
+  }
+
+  .panel.active {
+    display: block;
+  }
+
+  section {
+    margin-bottom: 44px;
+  }
+
+  h2 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+  }
+
+  .builder-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .field label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .field input {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+
+  .field input:focus {
+    border-color: var(--text);
+  }
+
+  .field input::placeholder {
+    color: var(--muted);
+    opacity: 0.65;
+  }
+
+  .tpl-card {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    transition: border-color 0.15s ease;
+  }
+
+  .tpl-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .tpl-text {
+    font-size: 14px;
+    color: var(--text);
+    word-break: break-word;
+  }
+
+  .var {
+    font-weight: 600;
+  }
+
+  .copy-btn {
+    flex-shrink: 0;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .copy-btn:hover {
+    background: var(--surface-alt);
+  }
+
+  .copy-btn.done {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .item {
+    background: var(--surface);
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+
+  .item strong {
+    font-weight: 600;
+  }
+
+  .table-wrap {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    text-align: left;
+  }
+
+  th {
+    background: var(--surface);
+    font-family: 'Unbounded', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--danger-bg);
+    color: var(--danger-text);
+    margin-top: 4px;
+  }
+
+  .note {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+
+  @media (max-width: 640px) {
+    body {
+      padding: 24px 16px 72px;
+    }
+
+    header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+    }
+
+    h1 {
+      font-size: 21px;
+    }
+
+    .theme-control {
+      width: 100%;
+      justify-content: space-between;
+      background: var(--surface);
+      padding: 10px 14px;
+      border-radius: 10px;
+    }
+
+    .builder-bar {
+      grid-template-columns: 1fr;
+      padding: 14px;
+    }
+
+    .tpl-card {
+      flex-direction: column;
+      padding: 14px;
+      gap: 12px;
+    }
+
+    .copy-btn {
+      width: 100%;
+      padding: 10px;
+      text-align: center;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Регламент персонала</h1>
+      <div class="subtitle">Справочник по модерации, поддержке и проверке анкет</div>
+    </div>
+    <div class="theme-control">
+      <span class="theme-label">Тёмная тема</span>
+      <label class="ios-switch" aria-label="Переключить тему">
+        <input type="checkbox" id="themeToggle">
+        <span class="slider"></span>
+      </label>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-target="mod">Модерация</button>
+    <button class="tab" data-target="sup">Поддержка</button>
+    <button class="tab" data-target="hr">Проверка анкет</button>
+  </nav>
+
+  <div id="mod" class="panel active">
+    <section>
+      <h2>Конструктор ответов</h2>
+      <div class="builder-bar">
+        <div class="field">
+          <label>Ваш псевдоним</label>
+          <input type="text" data-var="staff" placeholder="Например: Ворон">
+        </div>
+        <div class="field">
+          <label>Ник нарушителя</label>
+          <input type="text" data-var="user" placeholder="@username">
+        </div>
+        <div class="field">
+          <label>Причина / пункт</label>
+          <input type="text" data-var="reason" placeholder="Оффтоп / п. 1.1">
+        </div>
+        <div class="field">
+          <label>Мера наказания</label>
+          <input type="text" data-var="punish" placeholder="Мут на 1 час">
+        </div>
+      </div>
+
+      <div class="tpl-card">
+        <div>
+          <div class="tpl-title">Уведомление о нарушении / наказании</div>
+          <div class="tpl-text">Здравствуйте! На связи модератор <span class="var" data-bind="staff" data-default="[Псевдоним]">[Псевдоним]</span>. Вам выдано <span class="var" data-bind="punish" data-default="[предупреждение / мут на Х ч.]">[предупреждение / мут на Х ч.]</span> за нарушение правил сервера (Причина: <span class="var" data-bind="reason" data-default="[причина]">[причина]</span>). Пожалуйста, соблюдайте правила общения.</div>
+        </div>
+        <button class="copy-btn" onclick="copyText(this)">Скопировать</button>
+      </div>
+
+      <div class="tpl-card">
+        <div>
+          <div class="tpl-title">Передача на блокировку старшим</div>
+          <div class="tpl-text">Здравствуйте! На связи модератор <span class="var" data-bind="staff" data-default="[Псевдоним]">[Псевдоним]</span>. Зафиксировано грубое нарушение правил (Причина: <span class="var" data-bind="reason" data-default="[причина]">[причина]</span>). Доказательства переданы старшей администрации для выдачи блокировки.</div>
+        </div>
+        <button class="copy-btn" onclick="copyText(this)">Скопировать</button>
+      </div>
+
+      <div class="tpl-card">
+        <div>
+          <div class="tpl-title">Жалоба в тикете — начало работы</div>
+          <div class="tpl-text">Здравствуйте! На связи модератор <span class="var" data-bind="staff" data-default="[Псевдоним]">[Псевдоним]</span>. Принял Вашу жалобу на <span class="var" data-bind="user" data-default="@[Ник]">@[Ник]</span> в работу, проверяю доказательства. Пожалуйста, ожидайте.</div>
+        </div>
+        <button class="copy-btn" onclick="copyText(this)">Скопировать</button>
+      </div>
+
+      <div class="tpl-card">
+        <div>
+          <div class="tpl-title">Жалоба в тикете — запрос доказательств</div>
+          <div class="tpl-text">Здравствуйте! На связи модератор <span class="var" data-bind="staff" data-default="[Псевдоним]">[Псевдоним]</span>. Для рассмотрения жалобы на <span class="var" data-bind="user" data-default="@[Ник]">@[Ник]</span> прикрепите, пожалуйста, скриншоты или ссылки на сообщения с нарушением.</div>
+        </div>
+        <button class="copy-btn" onclick="copyText(this)">Скопировать</button>
+      </div>
+
+      <div class="tpl-card">
+        <div>
+          <div class="tpl-title">Жалоба в тикете — вердикт и закрытие</div>
+          <div class="tpl-text">Проверка завершена: нарушение со стороны <span class="var" data-bind="user" data-default="@[Ник]">@[Ник]</span> подтвердилось (Причина: <span class="var" data-bind="reason" data-default="[причина]">[причина]</span>). К игроку применена мера: <span class="var" data-bind="punish" data-default="[наказание]">[наказание]</span>. Благодарим за помощь! Обращение закрыто.</div>
+        </div>
+        <button class="copy-btn" onclick="copyText(this)">Скопировать</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Шкала наказаний</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Нарушение</th>
+              <th>Мера наказания</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Оффтоп, мелкий флуд</td>
+              <td>Предупреждение / Предупреждение / Мут 1 ч.</td>
+            </tr>
+            <tr>
+              <td>Спам, капс</td>
+              <td>Мут 1–3 ч. / Мут 24 ч. / Мут 7 дней</td>
+            </tr>
+            <tr>
+              <td>Оскорбления, провокации</td>
+              <td>Мут 24 ч. / Мут 3–7 дней</td>
+            </tr>
+            <tr>
+              <td>Реклама сторонних серверов</td>
+              <td>Мут 24 ч. / Бан 7 дней / Перманент <br><span class="tag">Бан через жалобу старшим</span></td>
+            </tr>
+            <tr>
+              <td>Шок-контент</td>
+              <td>Мут 24 ч. / Бан 7 дней / Перманент <br><span class="tag">Бан через жалобу старшим</span></td>
+            </tr>
+            <tr>
+              <td>Доксинг, угрозы, рейд</td>
+              <td>Мут 3–7 дней / Перманент <br><span class="tag">Бан через жалобу старшим</span></td>
+            </tr>
+            <tr>
+              <td>Обход бана (твинк)</td>
+              <td>Перманент твинка + продление основного <br><span class="tag">Бан через жалобу старшим</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">Причина наказания указывается всегда в комментарии к санкции и при уведомлении нарушителя.</div>
+    </section>
+
+    <section>
+      <h2>Обязанности и работа с жалобами</h2>
+      <div class="list">
+        <div class="item"><strong>1.1 – 1.5 Обязанности:</strong> проверять текстовые и голосовые каналы, отвечать на жалобы за 15–30 минут, проверять все репорты, фиксировать причины наказаний и передавать сложные случаи старшим.</div>
+        <div class="item"><strong>Алгоритм при нарушении:</strong> зафиксировать (скриншот/ссылка) → оценить → выбрать меру по шкале → при необходимости согласовать → применить → записать в лог → кратко уведомить без нотаций.</div>
+        <div class="item"><strong>4.1 – 4.6 Жалобы:</strong> приветствие → суть → запрос пруфов → решение → закрытие. Жалобы на модераторов и апелляции разбирает только старшая администрация.</div>
+      </div>
+    </section>
+  </div>
+
+  <div id="sup" class="panel">
+    <section>
+      <h2>Конструктор ответов</h2>
+      <div class="builder-bar">
+        <div class="field">
+          <label>Ваш псевдоним</label>
+          <input type="text" data-var="staff" placeholder="Например: Алекс">
+        </div>
+        <div class="field">
+          <label>Суть из анкеты</label>
+          <input type="text" data-var="topic" placeholder="восстановления доступа">
+        </div>
+        <div class="field">
+          <label>Что уточнить</label>
+          <input type="text" data-var="clarify" placeholder="Ваш игровой ник и скриншот">
+        </div>
+        <div class="field">
+          <label>Время до закрытия</label>
+          <input type="text" data-var="timer" placeholder="5–10 минут">
+        </div>
+      </div>
+
+      <div class="tpl-card">
+        <div>
+          <div class="tpl-title">Приветствие (всё понятно из анкеты)</div>
+          <div class="tpl-text">Здравствуйте! На связи специалист поддержки <span class="var" data-bind="staff" data-default="[Псевдоним]">[Псевдоним]</span>. Ознакомился с Вашим вопросом по поводу <span class="var" data-bind="topic" data-default="[суть из анкеты]">[суть из анкеты]</span>, уже проверяю информацию. Пожалуйста, ожидайте.</div>
+        </div>
+        <button class="copy-btn" onclick="copyText(this)">Скопировать</button>
+      </div>
+
+      <div class="tpl-card">
+        <div>
+          <div class="tpl-title">Приветствие с уточнением</div>
+          <div class="tpl-text">Здравствуйте! На связи специалист поддержки <span class="var" data-bind="staff" data-default="[Псевдоним]">[Псевдоним]</span>. Изучил Ваше обращение, но для решения уточните, пожалуйста: <span class="var" data-bind="clarify" data-default="[ник / скриншот / детали]">[ник / скриншот / детали]</span>.</div>
+        </div>
+        <button class="copy-btn" onclick="copyText(this)">Скопировать</button>
+      </div>
+
+      <div class="tpl-card">
+        <div>
+          <div class="tpl-title">Передача старшим (баги, донат, компенсации)</div>
+          <div class="tpl-text">Ваш вопрос требует проверки старшей администрацией. Я передал информацию руководству, пожалуйста, не закрывайте тикет — мы ответим, как только появится решение.</div>
+        </div>
+        <button class="copy-btn" onclick="copyText(this)">Скопировать</button>
+      </div>
+
+      <div class="tpl-card">
+        <div>
+          <div class="tpl-title">Идея или предложение</div>
+          <div class="tpl-text">Здравствуйте! На связи специалист поддержки <span class="var" data-bind="staff" data-default="[Псевдоним]">[Псевдоним]</span>. Благодарим за идею! Я зафиксировал Ваше предложение и передам его руководству. Остались ли у Вас ещё вопросы?</div>
+        </div>
+        <button class="copy-btn" onclick="copyText(this)">Скопировать</button>
+      </div>
+
+      <div class="tpl-card">
+        <div>
+          <div class="tpl-title">Предупреждение перед закрытием (п. 4.4)</div>
+          <div class="tpl-text">Подскажите, пожалуйста, удалось ли решить Ваш вопрос? Если вопросов больше нет, через <span class="var" data-bind="timer" data-default="[5–10 минут]">[5–10 минут]</span> я закрою обращение.</div>
+        </div>
+        <button class="copy-btn" onclick="copyText(this)">Скопировать</button>
+      </div>
+
+      <div class="tpl-card">
+        <div>
+          <div class="tpl-title">Закрытие тикета</div>
+          <div class="tpl-text">Благодарим за обращение в поддержку! Если снова понадобится помощь — создайте новый тикет. Приятной игры! Обращение закрыто.</div>
+        </div>
+        <button class="copy-btn" onclick="copyText(this)">Скопировать</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Запреты и дисциплина</h2>
+      <div class="list">
+        <div class="item"><strong>4.1 – 4.3 Общение:</strong> запрещены пустые отписки для статистики, ложная информация об обновлениях и сроках, грубость и высмеивание вопросов.</div>
+        <div class="item"><strong>4.4 Закрытие тикета:</strong> нельзя закрывать обращение без решения проблемы или без предварительного предупреждения игрока.</div>
+        <div class="item"><strong>4.5 – 4.7 Безопасность:</strong> запрещён слив скриншотов, чеков и багов, выдача ролей/валюты по дружбе, а также обещания компенсаций и разбанов без согласования со старшими.</div>
+        <div class="item"><strong>5.1 – 5.4 Отчётность:</strong> отсутствие без предупреждения более 7 дней — перевод в резерв, более 30 дней — снятие. В конце смены или недели сдаётся краткий отчёт в служебный канал.</div>
+      </div>
+    </section>
+  </div>
+
+  <div id="hr" class="panel">
+    <section>
+      <h2>Общий фильтр (автоматический отказ)</h2>
+      <div class="list">
+        <div class="item"><strong>Возраст:</strong> менее 13 лет. Исключение (12 лет) — только при поручительстве состава, высокой активности и чистой репутации.</div>
+        <div class="item"><strong>Стаж на сервере:</strong> менее 30 дней с момента входа.</div>
+        <div class="item"><strong>Наказания:</strong> наличие банов или крупных мутов за последние 14–21 день.</div>
+        <div class="item"><strong>Самостоятельность:</strong> текст написан нейросетью (шаблонный канцелярит, «вода», искусственная структура без живой речи).</div>
+        <div class="item"><strong>Оформление и активность:</strong> односложные ответы («да / нет»), нечитабельный текст, отсутствие активности в чатах за последний месяц или токсичное поведение.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Критерии по должностям</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Модератор</th>
+              <th>Поддержка</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Чёткое знание правил сервера и меры наказаний.</td>
+              <td>Хорошее знание каналов, ролей и систем сервера.</td>
+            </tr>
+            <tr>
+              <td>Мотивация следить за порядком (отказ за «хочу роль/власть»).</td>
+              <td>Желание помогать новичкам без раздражения.</td>
+            </tr>
+            <tr>
+              <td>Хладнокровие в конфликтах, готовность наказать даже друга.</td>
+              <td>Терпение, вежливость, умение просто объяснять сложное.</td>
+            </tr>
+            <tr>
+              <td>Стабильный онлайн, особенно в утренние и ночные часы.</td>
+              <td>Высокая грамотность и структурированность ответов.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  const themeToggle = document.getElementById('themeToggle');
+  const savedTheme = localStorage.getItem('staff-theme');
+
+  if (savedTheme === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    themeToggle.checked = true;
+  }
+
+  themeToggle.addEventListener('change', () => {
+    if (themeToggle.checked) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      localStorage.setItem('staff-theme', 'dark');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+      localStorage.setItem('staff-theme', 'light');
+    }
+  });
+
+  const tabs = document.querySelectorAll('.tab');
+  const panels = document.querySelectorAll('.panel');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.target).classList.add('active');
+    });
+  });
+
+  const varInputs = document.querySelectorAll('input[data-var]');
+  const savedStaff = localStorage.getItem('staff-nick');
+
+  function updateBinding(key, value) {
+    document.querySelectorAll(`.var[data-bind="${key}"]`).forEach(el => {
+      el.textContent = value.trim() !== '' ? value.trim() : el.dataset.default;
+    });
+  }
+
+  if (savedStaff) {
+    document.querySelectorAll('input[data-var="staff"]').forEach(inp => {
+      inp.value = savedStaff;
+    });
+    updateBinding('staff', savedStaff);
+  }
+
+  varInputs.forEach(input => {
+    input.addEventListener('input', () => {
+      const key = input.dataset.var;
+      const val = input.value;
+      if (key === 'staff') {
+        localStorage.setItem('staff-nick', val);
+        document.querySelectorAll('input[data-var="staff"]').forEach(other => {
+          if (other !== input) other.value = val;
+        });
+      }
+      updateBinding(key, val);
+    });
+  });
+
+  function copyText(btn) {
+    const text = btn.parentElement.querySelector('.tpl-text').innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      const original = btn.innerText;
+      btn.innerText = 'Готово';
+      btn.classList.add('done');
+      setTimeout(() => {
+        btn.innerText = original;
+        btn.classList.remove('done');
+      }, 1500);
+    });
+  }
+</script>
+
+</body>
+</html>
